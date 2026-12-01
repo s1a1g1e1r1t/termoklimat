@@ -1,0 +1,146 @@
+<resources>
+    <string name="app_name">ТермоКлімат</string>
+    <string name="app_subtitle">Кімнатний та вуличний монітор</string>
+
+    <!-- Navigation -->
+    <string name="nav_monitor">Монітор</string>
+    <string name="nav_history">Журнал</string>
+    <string name="nav_settings">Налаштування</string>
+
+    <!-- Monitor Screen -->
+    <string name="save_reading">Зафіксувати</string>
+    <string name="save_reading_cd">Зафіксувати замір</string>
+    <string name="indoor_title">У кімнаті</string>
+    <string name="outdoor_title">На вулиці</string>
+    <string name="indoor_exact_sensor">Точний датчик</string>
+    <string name="indoor_room_estimate">Кімнатна оцінка</string>
+    <string name="source_ambient_sensor">Датчик повітря</string>
+    <string name="source_battery_estimate">Термодатчик батареї</string>
+    <string name="source_unavailable">Датчик недоступний</string>
+    <string name="charging_warning">Заряджається • можливий нагрів корпусу</string>
+    <string name="battery_label">Батарея</string>
+    <string name="offset_label">Поправка</string>
+    <string name="humidity_label">Вологість</string>
+    <string name="wind_label">Вітер</string>
+    <string name="wind_value_format">%1$d км/г</string>
+    <string name="pressure_label">Тиск</string>
+    <string name="pressure_value_format">%1$d гПа</string>
+    <string name="calibrate_cd">Калібрування</string>
+    <string name="location_not_selected">Локація не обрана</string>
+    <string name="pick_city_cd">Обрати місто</string>
+    <string name="refresh_outdoor_cd">Оновити погоду</string>
+    <string name="outdoor_loading">Отримання вуличної температури...</string>
+    <string name="retry">Повторити</string>
+    <string name="choose_city">Обрати місто</string>
+    <string name="outdoor_setup_prompt">Оберіть місто або дозвольте геолокацію, щоб бачити точну температуру на вулиці в реальному часі.</string>
+    <string name="gps_button">Геолокація</string>
+    <string name="city_button">Місто</string>
+    <string name="feels_like_format">Відчувається як %1$s</string>
+    <string name="min_max_format"> • Мін %1$s / Макс %2$s</string>
+    <string name="updated_at_format">Оновлено о %1$s</string>
+    <string name="hourly_forecast_title">Погодинна температура на вулиці</string>
+
+    <!-- Delta & Comfort -->
+    <string name="delta_title_format">Різниця Δt: %1$s</string>
+    <string name="delta_equal">Температура однакова в кімнаті та на вулиці</string>
+    <string name="delta_warmer_indoor">У кімнаті тепліше на %1$s</string>
+    <string name="delta_warmer_outdoor">На вулиці тепліше на %1$s</string>
+    <string name="comfort_cool">Прохолодно</string>
+    <string name="comfort_fresh">Свіжо</string>
+    <string name="comfort_comfortable">Комфортно</string>
+    <string name="comfort_warm">Тепло</string>
+    <string name="comfort_hot">Спекотно</string>
+
+    <!-- Weather codes -->
+    <string name="weather_clear">Ясно</string>
+    <string name="weather_mostly_clear">Переважно ясно</string>
+    <string name="weather_partly_cloudy">Мінлива хмарність</string>
+    <string name="weather_overcast">Похмуро</string>
+    <string name="weather_fog">Туман</string>
+    <string name="weather_drizzle">Мряка</string>
+    <string name="weather_freezing_drizzle">Крижана мряка</string>
+    <string name="weather_rain">Дощ</string>
+    <string name="weather_freezing_rain">Крижаний дощ</string>
+    <string name="weather_snow">Сніг</string>
+    <string name="weather_snow_grains">Снігова крупа</string>
+    <string name="weather_showers">Злива</string>
+    <string name="weather_snow_showers">Снігопад</string>
+    <string name="weather_thunderstorm">Гроза</string>
+    <string name="weather_thunderstorm_hail">Гроза з градом</string>
+    <string name="weather_cloudy">Хмарно</string>
+
+    <!-- City Picker Sheet -->
+    <string name="city_sheet_title">Місто для зовнішньої температури</string>
+    <string name="city_search_hint">Введіть назву міста (напр. Київ)</string>
+    <string name="clear_search_cd">Очистити пошук</string>
+    <string name="use_gps_button">Визначити за геолокацією</string>
+    <string name="popular_cities_label">Популярні міста</string>
+    <string name="searching_cities">Пошук міст...</string>
+    <string name="no_cities_found">Нічого не знайдено. Спробуйте інше написання.</string>
+    <string name="city_kyiv">Київ</string>
+    <string name="city_lviv">Львів</string>
+    <string name="city_odesa">Одеса</string>
+    <string name="city_kharkiv">Харків</string>
+    <string name="city_dnipro">Дніпро</string>
+    <string name="city_ivano_frankivsk">Івано-Франківськ</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Журнал замірів</string>
+    <string name="history_subtitle">Збережена історія кімнатної та вуличної температур</string>
+    <string name="clear_history_cd">Очистити журнал</string>
+    <string name="clear_dialog_title">Очистити журнал?</string>
+    <string name="clear_dialog_body">Усі збережені заміри температури будуть видалені з пристрою.</string>
+    <string name="clear_action">Очистити</string>
+    <string name="cancel_action">Скасувати</string>
+    <string name="delete_reading_cd">Видалити замір</string>
+    <string name="history_empty_title">Журнал поки порожній</string>
+    <string name="history_empty_body">Натисніть «Зафіксувати» на головному екрані, щоб зберегти порівняння температури в кімнаті та на вулиці.</string>
+    <string name="chart_title">Динаміка температур</string>
+    <string name="chart_min_format">Мін: %1$.1f%2$s</string>
+    <string name="chart_max_format">Макс: %1$.1f%2$s</string>
+    <string name="chart_count_format">Останні %1$d замірів</string>
+    <string name="history_humidity_suffix"> • Вологість %1$d%%</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_subtitle">Датчики, одиниці, мова та локація</string>
+    <string name="language_section_title">Мова інтерфейсу</string>
+    <string name="lang_system">Системна</string>
+    <string name="lang_ukrainian">Українська</string>
+    <string name="lang_english">English</string>
+    <string name="units_section_title">Одиниці вимірювання</string>
+    <string name="unit_celsius">Цельсій (°C)</string>
+    <string name="unit_fahrenheit">Фаренгейт (°F)</string>
+    <string name="calibration_title">Калібрування кімнатного датчика</string>
+    <string name="reset_action">Скинути</string>
+    <string name="calibration_summary_format">Поточна поправка: %1$s • Результат: %2$s</string>
+    <string name="decrease_offset_cd">Зменшити на 0.5°C</string>
+    <string name="increase_offset_cd">Збільшити на 0.5°C</string>
+    <string name="calibration_explanation">Більшість смартфонів не мають окремого термометра повітря, тому температура в кімнаті оцінюється за датчиком батареї. Для максимальної точності залиште телефон у спокої на 10–15 хв без зарядки та звірте зі звичайним кімнатним термометром.</string>
+    <string name="location_section_title">Локація для погоди на вулиці</string>
+    <string name="location_mode_gps">GPS</string>
+    <string name="location_mode_manual">Обрано вручну</string>
+    <string name="current_city_format">Поточне місто: %1$s (%2$s)</string>
+    <string name="no_city_selected">Місто ще не обрано</string>
+    <string name="detect_gps_button">Визначити GPS</string>
+    <string name="diagnostics_title">Діагностика датчиків пристрою</string>
+    <string name="diag_ambient_label">Термометр повітря (Ambient)</string>
+    <string name="diag_not_installed">Не встановлено виробником</string>
+    <string name="diag_battery_label">Термодатчик батареї</string>
+    <string name="diag_humidity_label">Датчик вологості</string>
+    <string name="diag_pressure_label">Барометр</string>
+    <string name="diag_waiting">Очікування...</string>
+    <string name="diag_absent">Відсутній</string>
+
+    <!-- ViewModel / Errors / Events -->
+    <string name="err_location_permission_required">Надайте дозвіл на геолокацію для визначення погоди на вулиці.</string>
+    <string name="err_location_unavailable">Не вдалося визначити координати. Оберіть місто вручну.</string>
+    <string name="err_location_denied">Доступ до геолокації відхилено. Оберіть місто вручну.</string>
+    <string name="err_location_failed">Не вдалося визначити геолокацію.</string>
+    <string name="err_weather_fetch">Помилка завантаження погоди. Перевірте інтернет.</string>
+    <string name="err_city_search">Не вдалося знайти міста. Перевірте підключення до мережі.</string>
+    <string name="err_city_not_found">Місто «%1$s» не знайдено.</string>
+    <string name="err_no_readings_to_save">Немає активних показників для збереження.</string>
+    <string name="msg_snapshot_saved">Замір збережено до журналу</string>
+    <string name="msg_history_cleared">Журнал замірів очищено</string>
+</resources>

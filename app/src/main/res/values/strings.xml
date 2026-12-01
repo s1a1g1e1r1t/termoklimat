@@ -1,19 +1,146 @@
 <resources>
-    <string name="app_name">ТермоКлімат</string>
-    <string name="nav_monitor">Монітор</string>
-    <string name="nav_history">Журнал</string>
-    <string name="nav_settings">Налаштування</string>
-    <string name="indoor_title">У кімнаті</string>
-    <string name="outdoor_title">На вулиці</string>
-    <string name="feels_like_format">Відчувається як %s</string>
-    <string name="humidity_label">Вологість</string>
-    <string name="wind_label">Вітер</string>
-    <string name="pressure_label">Тиск</string>
-    <string name="delta_label">Різниця</string>
-    <string name="save_reading">Зафіксувати замір</string>
-    <string name="refresh_outdoor">Оновити</string>
-    <string name="choose_city">Обрати місто</string>
-    <string name="use_gps">За геолокацією</string>
-    <string name="calibration_title">Калібрування кімнатного датчика</string>
-    <string name="clear_history">Очистити журнал</string>
+    <string name="app_name">ThermoKlimat</string>
+    <string name="app_subtitle">Indoor &amp; outdoor monitor</string>
+
+    <!-- Navigation -->
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Monitor Screen -->
+    <string name="save_reading">Save</string>
+    <string name="save_reading_cd">Save measurement</string>
+    <string name="indoor_title">Indoor</string>
+    <string name="outdoor_title">Outdoor</string>
+    <string name="indoor_exact_sensor">Exact sensor</string>
+    <string name="indoor_room_estimate">Room estimate</string>
+    <string name="source_ambient_sensor">Ambient air sensor</string>
+    <string name="source_battery_estimate">Battery thermal sensor</string>
+    <string name="source_unavailable">Sensor unavailable</string>
+    <string name="charging_warning">Charging • device may run warm</string>
+    <string name="battery_label">Battery</string>
+    <string name="offset_label">Offset</string>
+    <string name="humidity_label">Humidity</string>
+    <string name="wind_label">Wind</string>
+    <string name="wind_value_format">%1$d km/h</string>
+    <string name="pressure_label">Pressure</string>
+    <string name="pressure_value_format">%1$d hPa</string>
+    <string name="calibrate_cd">Calibrate</string>
+    <string name="location_not_selected">Location not set</string>
+    <string name="pick_city_cd">Select city</string>
+    <string name="refresh_outdoor_cd">Refresh weather</string>
+    <string name="outdoor_loading">Fetching outdoor temperature...</string>
+    <string name="retry">Retry</string>
+    <string name="choose_city">Choose city</string>
+    <string name="outdoor_setup_prompt">Choose a city or allow location access to view accurate real-time outdoor temperature.</string>
+    <string name="gps_button">Location</string>
+    <string name="city_button">City</string>
+    <string name="feels_like_format">Feels like %1$s</string>
+    <string name="min_max_format"> • Min %1$s / Max %2$s</string>
+    <string name="updated_at_format">Updated at %1$s</string>
+    <string name="hourly_forecast_title">Hourly outdoor temperature</string>
+
+    <!-- Delta & Comfort -->
+    <string name="delta_title_format">Difference Δt: %1$s</string>
+    <string name="delta_equal">Same temperature indoors and outdoors</string>
+    <string name="delta_warmer_indoor">Warmer indoors by %1$s</string>
+    <string name="delta_warmer_outdoor">Warmer outdoors by %1$s</string>
+    <string name="comfort_cool">Cool</string>
+    <string name="comfort_fresh">Fresh</string>
+    <string name="comfort_comfortable">Comfortable</string>
+    <string name="comfort_warm">Warm</string>
+    <string name="comfort_hot">Hot</string>
+
+    <!-- Weather codes -->
+    <string name="weather_clear">Clear sky</string>
+    <string name="weather_mostly_clear">Mainly clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_freezing_drizzle">Freezing drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_freezing_rain">Freezing rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_snow_grains">Snow grains</string>
+    <string name="weather_showers">Rain showers</string>
+    <string name="weather_snow_showers">Snow showers</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_thunderstorm_hail">Thunderstorm with hail</string>
+    <string name="weather_cloudy">Cloudy</string>
+
+    <!-- City Picker Sheet -->
+    <string name="city_sheet_title">City for outdoor temperature</string>
+    <string name="city_search_hint">Enter city name (e.g. Kyiv, London)</string>
+    <string name="clear_search_cd">Clear search</string>
+    <string name="use_gps_button">Detect via location</string>
+    <string name="popular_cities_label">Popular cities</string>
+    <string name="searching_cities">Searching cities...</string>
+    <string name="no_cities_found">No cities found. Try another spelling.</string>
+    <string name="city_kyiv">Kyiv</string>
+    <string name="city_lviv">Lviv</string>
+    <string name="city_odesa">Odesa</string>
+    <string name="city_kharkiv">Kharkiv</string>
+    <string name="city_dnipro">Dnipro</string>
+    <string name="city_ivano_frankivsk">Ivano-Frankivsk</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Measurement Log</string>
+    <string name="history_subtitle">Saved indoor and outdoor temperature history</string>
+    <string name="clear_history_cd">Clear log</string>
+    <string name="clear_dialog_title">Clear measurement log?</string>
+    <string name="clear_dialog_body">All saved temperature readings will be removed from this device.</string>
+    <string name="clear_action">Clear</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="delete_reading_cd">Delete reading</string>
+    <string name="history_empty_title">No readings saved yet</string>
+    <string name="history_empty_body">Tap “Save” on the Monitor tab to log a comparison of indoor and outdoor temperatures.</string>
+    <string name="chart_title">Temperature trend</string>
+    <string name="chart_min_format">Min: %1$.1f%2$s</string>
+    <string name="chart_max_format">Max: %1$.1f%2$s</string>
+    <string name="chart_count_format">Last %1$d readings</string>
+    <string name="history_humidity_suffix"> • Humidity %1$d%%</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Sensors, units, language &amp; location</string>
+    <string name="language_section_title">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_ukrainian">Українська</string>
+    <string name="lang_english">English</string>
+    <string name="units_section_title">Temperature units</string>
+    <string name="unit_celsius">Celsius (°C)</string>
+    <string name="unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="calibration_title">Indoor sensor calibration</string>
+    <string name="reset_action">Reset</string>
+    <string name="calibration_summary_format">Current offset: %1$s • Result: %2$s</string>
+    <string name="decrease_offset_cd">Decrease by 0.5°C</string>
+    <string name="increase_offset_cd">Increase by 0.5°C</string>
+    <string name="calibration_explanation">Most smartphones lack a dedicated air thermometer, so room temperature is estimated from the battery sensor. For best accuracy, leave the phone idle for 10–15 minutes unplugged and match against a room thermometer.</string>
+    <string name="location_section_title">Outdoor weather location</string>
+    <string name="location_mode_gps">GPS</string>
+    <string name="location_mode_manual">Manual</string>
+    <string name="current_city_format">Current city: %1$s (%2$s)</string>
+    <string name="no_city_selected">No city selected yet</string>
+    <string name="detect_gps_button">Use GPS</string>
+    <string name="diagnostics_title">Device sensor diagnostics</string>
+    <string name="diag_ambient_label">Ambient thermometer</string>
+    <string name="diag_not_installed">Not present on device</string>
+    <string name="diag_battery_label">Battery thermal sensor</string>
+    <string name="diag_humidity_label">Humidity sensor</string>
+    <string name="diag_pressure_label">Barometer</string>
+    <string name="diag_waiting">Waiting...</string>
+    <string name="diag_absent">Not available</string>
+
+    <!-- ViewModel / Errors / Events -->
+    <string name="err_location_permission_required">Grant location permission to detect outdoor weather.</string>
+    <string name="err_location_unavailable">Could not determine coordinates. Please select a city manually.</string>
+    <string name="err_location_denied">Location permission denied. Choose a city manually.</string>
+    <string name="err_location_failed">Failed to determine location.</string>
+    <string name="err_weather_fetch">Failed to load weather data. Check your internet connection.</string>
+    <string name="err_city_search">Failed to search cities. Check your internet connection.</string>
+    <string name="err_city_not_found">City “%1$s” was not found.</string>
+    <string name="err_no_readings_to_save">No active readings available to save.</string>
+    <string name="msg_snapshot_saved">Reading saved to log</string>
+    <string name="msg_history_cleared">Measurement log cleared</string>
 </resources>

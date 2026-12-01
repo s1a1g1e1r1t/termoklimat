@@ -65,13 +65,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.HourlyTempPoint
 import com.example.data.model.IndoorSensorSource
 import com.example.data.model.OutdoorWeather
 import com.example.data.model.TemperatureUnit
 import com.example.data.remote.WeatherRepository
 import com.example.ui.components.ThermalArcGauge
+import com.example.ui.theme.LocalAppResources
 import com.example.ui.theme.LocalThermalColors
+import com.example.ui.theme.appString
+import com.example.ui.theme.asString
 import com.example.ui.viewmodel.OutdoorWeatherUiState
 import com.example.ui.viewmodel.ThermoDashboardUiState
 import java.text.SimpleDateFormat
@@ -107,7 +111,6 @@ fun MonitorScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -115,12 +118,12 @@ fun MonitorScreen(
             ) {
                 Column {
                     Text(
-                        text = "ТермоКлімат",
+                        text = appString(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Кімнатний та вуличний монітор",
+                        text = appString(R.string.app_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -153,16 +156,15 @@ fun MonitorScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.BookmarkAdd,
-                            contentDescription = "Зафіксувати замір",
+                            contentDescription = appString(R.string.save_reading_cd),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Зафіксувати")
+                        Text(appString(R.string.save_reading))
                     }
                 }
             }
 
-            // Thermal comparison banner when both readings are available
             val deltaC = uiState.thermalDeltaC
             AnimatedVisibility(visible = deltaC != null) {
                 if (deltaC != null) {
@@ -174,7 +176,6 @@ fun MonitorScreen(
                 }
             }
 
-            // Dual-zone cards (stacked on phone, side-by-side on tablet/foldable)
             if (isWide) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -208,7 +209,6 @@ fun MonitorScreen(
                 )
             }
 
-            // Hourly outdoor forecast strip when ready
             val readyOutdoor = (uiState.outdoorState as? OutdoorWeatherUiState.Ready)?.weather
             if (readyOutdoor != null && readyOutdoor.hourlyPoints.isNotEmpty()) {
                 HourlyForecastSection(
@@ -232,9 +232,9 @@ private fun ThermalDeltaBanner(
     val thermalColors = LocalThermalColors.current
     val comfortLabel = rememberComfortLabel(indoorTempC)
     val directionText = when {
-        abs(deltaC) < 0.5f -> "Температура однакова в кімнаті та на вулиці"
-        deltaC > 0f -> "У кімнаті тепліше на ${unit.formatDelta(deltaC).removePrefix("+")}"
-        else -> "На вулиці тепліше на ${unit.formatDelta(abs(deltaC)).removePrefix("+")}"
+        abs(deltaC) < 0.5f -> appString(R.string.delta_equal)
+        deltaC > 0f -> appString(R.string.delta_warmer_indoor, unit.formatDelta(deltaC).removePrefix("+"))
+        else -> appString(R.string.delta_warmer_outdoor, unit.formatDelta(abs(deltaC)).removePrefix("+"))
     }
 
     Surface(
@@ -253,7 +253,7 @@ private fun ThermalDeltaBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Різниця Δt: ${unit.formatDelta(deltaC)}",
+                    text = appString(R.string.delta_title_format, unit.formatDelta(deltaC)),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -343,12 +343,12 @@ private fun IndoorThermalCard(
                     }
                     Column {
                         Text(
-                            text = "У кімнаті",
+                            text = appString(R.string.indoor_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = indoor.source.labelUk,
+                            text = appString(indoor.source.labelResId),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -361,7 +361,7 @@ private fun IndoorThermalCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Tune,
-                        contentDescription = "Калібрування",
+                        contentDescription = appString(R.string.calibrate_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -375,7 +375,13 @@ private fun IndoorThermalCard(
                 minRangeC = 10f,
                 maxRangeC = 38f,
                 accentColor = thermalColors.indoorAccent,
-                subtitle = if (indoor.source == IndoorSensorSource.AMBIENT_SENSOR) "Точний датчик" else "Кімнатна оцінка",
+                subtitle = appString(
+                    if (indoor.source == IndoorSensorSource.AMBIENT_SENSOR) {
+                        R.string.indoor_exact_sensor
+                    } else {
+                        R.string.indoor_room_estimate
+                    }
+                ),
                 gaugeSize = 166.dp
             )
 
@@ -397,7 +403,7 @@ private fun IndoorThermalCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Заряджається • можливий нагрів корпусу",
+                            text = appString(R.string.charging_warning),
                             style = MaterialTheme.typography.labelSmall,
                             color = thermalColors.alertAccent
                         )
@@ -413,13 +419,13 @@ private fun IndoorThermalCard(
             ) {
                 TelemetryChip(
                     icon = Icons.Outlined.DeviceThermostat,
-                    label = "Батарея",
+                    label = appString(R.string.battery_label),
                     value = unit.format(indoor.rawBatteryTempC),
                     modifier = Modifier.weight(1f)
                 )
                 TelemetryChip(
                     icon = Icons.Outlined.Tune,
-                    label = "Поправка",
+                    label = appString(R.string.offset_label),
                     value = unit.formatDelta(uiState.settings.calibrationOffsetC),
                     modifier = Modifier
                         .weight(1f)
@@ -436,7 +442,7 @@ private fun IndoorThermalCard(
                     if (indoor.relativeHumidityPercent != null) {
                         TelemetryChip(
                             icon = Icons.Outlined.WaterDrop,
-                            label = "Вологість",
+                            label = appString(R.string.humidity_label),
                             value = "${indoor.relativeHumidityPercent.toInt()}%",
                             modifier = Modifier.weight(1f)
                         )
@@ -444,8 +450,8 @@ private fun IndoorThermalCard(
                     if (indoor.pressureHpa != null) {
                         TelemetryChip(
                             icon = Icons.Outlined.Compress,
-                            label = "Тиск",
-                            value = "${indoor.pressureHpa.toInt()} гПа",
+                            label = appString(R.string.pressure_label),
+                            value = appString(R.string.pressure_value_format, indoor.pressureHpa.toInt()),
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -464,6 +470,7 @@ private fun OutdoorThermalCard(
     modifier: Modifier = Modifier
 ) {
     val thermalColors = LocalThermalColors.current
+    val resources = LocalAppResources.current
     val unit = uiState.settings.unit
 
     Surface(
@@ -519,13 +526,13 @@ private fun OutdoorThermalCard(
                     }
                     Column {
                         Text(
-                            text = "На вулиці",
+                            text = appString(R.string.outdoor_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         val cityLabel = when (val state = uiState.outdoorState) {
                             is OutdoorWeatherUiState.Ready -> state.weather.cityName
-                            else -> uiState.settings.savedCityName ?: "Локація не обрана"
+                            else -> uiState.settings.savedCityName ?: appString(R.string.location_not_selected)
                         }
                         Text(
                             text = cityLabel,
@@ -545,7 +552,7 @@ private fun OutdoorThermalCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LocationOn,
-                            contentDescription = "Обрати місто",
+                            contentDescription = appString(R.string.pick_city_cd),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -555,7 +562,7 @@ private fun OutdoorThermalCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Refresh,
-                            contentDescription = "Оновити погоду",
+                            contentDescription = appString(R.string.refresh_outdoor_cd),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -585,7 +592,7 @@ private fun OutdoorThermalCard(
                             modifier = Modifier.size(36.dp)
                         )
                         Text(
-                            text = "Отримання вуличної температури...",
+                            text = appString(R.string.outdoor_loading),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -601,7 +608,7 @@ private fun OutdoorThermalCard(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = outdoorState.message,
+                            text = outdoorState.message.asString(resources),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -610,10 +617,10 @@ private fun OutdoorThermalCard(
                                 onClick = onRefreshOutdoor,
                                 modifier = Modifier.testTag("retry_outdoor_button")
                             ) {
-                                Text("Повторити")
+                                Text(appString(R.string.retry))
                             }
                             OutlinedButton(onClick = onOpenCityPicker) {
-                                Text("Обрати місто")
+                                Text(appString(R.string.choose_city))
                             }
                         }
                     }
@@ -645,7 +652,7 @@ private fun OutdoorSetupPrompt(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Оберіть місто або дозвольте геолокацію, щоб бачити точну температуру на вулиці в реальному часі.",
+            text = appString(R.string.outdoor_setup_prompt),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -666,7 +673,7 @@ private fun OutdoorSetupPrompt(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Геолокація")
+                Text(appString(R.string.gps_button))
             }
             OutlinedButton(
                 onClick = onOpenCityPicker,
@@ -680,7 +687,7 @@ private fun OutdoorSetupPrompt(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Місто")
+                Text(appString(R.string.city_button))
             }
         }
     }
@@ -698,19 +705,23 @@ private fun OutdoorReadyContent(
         minRangeC = -25f,
         maxRangeC = 42f,
         accentColor = accentColor,
-        subtitle = WeatherRepository.describeWeatherCodeUk(weather.weatherCode),
+        subtitle = appString(WeatherRepository.describeWeatherCodeRes(weather.weatherCode)),
         gaugeSize = 166.dp
     )
 
     Spacer(modifier = Modifier.height(4.dp))
 
     val minMaxText = if (weather.minTempC != null && weather.maxTempC != null) {
-        " • Мін ${unit.format(weather.minTempC, 0)} / Макс ${unit.format(weather.maxTempC, 0)}"
+        appString(
+            R.string.min_max_format,
+            unit.format(weather.minTempC, 0),
+            unit.format(weather.maxTempC, 0)
+        )
     } else {
         ""
     }
     Text(
-        text = "Відчувається як ${unit.format(weather.apparentTempC)}$minMaxText",
+        text = appString(R.string.feels_like_format, unit.format(weather.apparentTempC)) + minMaxText,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -723,20 +734,20 @@ private fun OutdoorReadyContent(
     ) {
         TelemetryChip(
             icon = Icons.Outlined.WaterDrop,
-            label = "Вологість",
+            label = appString(R.string.humidity_label),
             value = "${weather.humidityPercent}%",
             modifier = Modifier.weight(1f)
         )
         TelemetryChip(
             icon = Icons.Outlined.Air,
-            label = "Вітер",
-            value = "${weather.windSpeedKmh.toInt()} км/г",
+            label = appString(R.string.wind_label),
+            value = appString(R.string.wind_value_format, weather.windSpeedKmh.toInt()),
             modifier = Modifier.weight(1f)
         )
         TelemetryChip(
             icon = Icons.Outlined.Compress,
-            label = "Тиск",
-            value = "${weather.pressureHpa.toInt()} гПа",
+            label = appString(R.string.pressure_label),
+            value = appString(R.string.pressure_value_format, weather.pressureHpa.toInt()),
             modifier = Modifier.weight(1f)
         )
     }
@@ -744,7 +755,7 @@ private fun OutdoorReadyContent(
     Spacer(modifier = Modifier.height(8.dp))
     val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(weather.updatedAtMillis))
     Text(
-        text = "Оновлено о $timeStr",
+        text = appString(R.string.updated_at_format, timeStr),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -764,7 +775,7 @@ private fun HourlyForecastSection(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Погодинна температура на вулиці",
+                text = appString(R.string.hourly_forecast_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -789,7 +800,7 @@ private fun HourlyForecastSection(
                             )
                             Icon(
                                 imageVector = weatherCodeIcon(point.weatherCode),
-                                contentDescription = WeatherRepository.describeWeatherCodeUk(point.weatherCode),
+                                contentDescription = appString(WeatherRepository.describeWeatherCodeRes(point.weatherCode)),
                                 tint = accentColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -856,11 +867,11 @@ private fun rememberComfortLabel(indoorTempC: Float?): Pair<String, Color>? {
     if (indoorTempC == null) return null
     val thermalColors = LocalThermalColors.current
     return when {
-        indoorTempC < 17f -> "Прохолодно" to thermalColors.outdoorAccent
-        indoorTempC < 20f -> "Свіжо" to thermalColors.comfortAccent
-        indoorTempC <= 23.5f -> "Комфортно" to thermalColors.comfortAccent
-        indoorTempC <= 26.5f -> "Тепло" to thermalColors.indoorAccent
-        else -> "Спекотно" to thermalColors.alertAccent
+        indoorTempC < 17f -> appString(R.string.comfort_cool) to thermalColors.outdoorAccent
+        indoorTempC < 20f -> appString(R.string.comfort_fresh) to thermalColors.comfortAccent
+        indoorTempC <= 23.5f -> appString(R.string.comfort_comfortable) to thermalColors.comfortAccent
+        indoorTempC <= 26.5f -> appString(R.string.comfort_warm) to thermalColors.indoorAccent
+        else -> appString(R.string.comfort_hot) to thermalColors.alertAccent
     }
 }
 

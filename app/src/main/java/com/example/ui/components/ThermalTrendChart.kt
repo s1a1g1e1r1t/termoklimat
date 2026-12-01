@@ -25,9 +25,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.local.TemperatureReadingEntity
 import com.example.data.model.TemperatureUnit
 import com.example.ui.theme.LocalThermalColors
+import com.example.ui.theme.appString
 
 @Composable
 fun ThermalTrendChart(
@@ -54,13 +56,13 @@ fun ThermalTrendChart(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Динаміка температур",
+                text = appString(R.string.chart_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LegendDot(color = thermalColors.indoorAccent, label = "Кімната")
-                LegendDot(color = thermalColors.outdoorAccent, label = "Вулиця")
+                LegendDot(color = thermalColors.indoorAccent, label = appString(R.string.indoor_title))
+                LegendDot(color = thermalColors.outdoorAccent, label = appString(R.string.outdoor_title))
             }
         }
 
@@ -80,7 +82,6 @@ fun ThermalTrendChart(
                 val plotWidth = (width - horizontalPad * 2).coerceAtLeast(1f)
                 val plotHeight = (height - verticalPad * 2).coerceAtLeast(1f)
 
-                // Dashed horizontal reference grid lines
                 val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
                 for (step in 0..3) {
                     val y = verticalPad + plotHeight * (step / 3f)
@@ -144,17 +145,17 @@ fun ThermalTrendChart(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = String.format(java.util.Locale.US, "Мін: %.1f%s", minVal + 2f, unit.symbol),
+                text = appString(R.string.chart_min_format, minVal + 2f, unit.symbol),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "Останні ${chronological.size} замірів",
+                text = appString(R.string.chart_count_format, chronological.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = String.format(java.util.Locale.US, "Макс: %.1f%s", maxVal - 2f, unit.symbol),
+                text = appString(R.string.chart_max_format, maxVal - 2f, unit.symbol),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

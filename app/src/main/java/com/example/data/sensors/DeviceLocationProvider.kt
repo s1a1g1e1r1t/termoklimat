@@ -25,6 +25,9 @@ data class ResolvedCoordinates(
     val cityName: String
 )
 
+class LocationPermissionException : Exception()
+class CoordinatesUnavailableException : Exception()
+
 class DeviceLocationProvider(private val context: Context) {
 
     fun hasCoarseLocationPermission(): Boolean {
@@ -35,15 +38,15 @@ class DeviceLocationProvider(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun getCurrentLocation(): Result<ResolvedCoordinates> = runCatching {
+    suspend fun getCurrentLocation(locale: Locale = Locale.getDefault()): Result<ResolvedCoordinates> = runCatching {
         if (!hasCoarseLocationPermission()) {
-            error("Надайте дозвіл на геолокацію для визначення погоди на вулиці.")
+            throw LocationPermissionException()
         }
 
         val location = getFusedLocation() ?: getLastKnownPlatformLocation()
-            ?: error("Не вдалося визначити координати. Оберіть місто вручну.")
+            ?: throw CoordinatesUnavailableException()
 
-        val cityName = resolveCityName(location.latitude, location.longitude)
+        val cityName = resolveCityName(location.latitude, location.longitude, locale)
             ?: String.format(Locale.US, "%.2f°, %.2f°", location.latitude, location.longitude)
 
         ResolvedCoordinates(
@@ -92,9 +95,9 @@ class DeviceLocationProvider(private val context: Context) {
         }.maxByOrNull { it.time }
     }
 
-    private suspend fun resolveCityName(lat: Double, lon: Double): String? = withContext(Dispatchers.IO) {
+    private suspend fun resolveCityName(lat: Double, lon: Double, locale: Locale): String? = withContext(Dispatchers.IO) {
         if (!Geocoder.isPresent()) return@withContext null
-        val geocoder = Geocoder(context, Locale("uk", "UA"))
+        val geocoder = Geocoder(context, locale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine { cont ->
                 runCatching {

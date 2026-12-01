@@ -1,5 +1,41 @@
 package com.example.data.model
 
+import androidx.annotation.StringRes
+import com.example.R
+import java.util.Locale
+
+enum class AppLanguage(val tag: String?) {
+    SYSTEM(null),
+    UKRAINIAN("uk"),
+    ENGLISH("en");
+
+    fun resolveLocale(): Locale {
+        return when (this) {
+            SYSTEM -> Locale.getDefault()
+            UKRAINIAN -> Locale("uk", "UA")
+            ENGLISH -> Locale.ENGLISH
+        }
+    }
+
+    fun resolveApiLanguageCode(): String {
+        val locale = resolveLocale()
+        return if (locale.language.equals("uk", ignoreCase = true)) "uk" else "en"
+    }
+
+    companion object {
+        fun fromTag(tag: String?): AppLanguage = when (tag) {
+            "uk" -> UKRAINIAN
+            "en" -> ENGLISH
+            else -> SYSTEM
+        }
+    }
+}
+
+sealed interface UiText {
+    data class Res(@StringRes val resId: Int, val args: List<Any> = emptyList()) : UiText
+    data class Dynamic(val value: String) : UiText
+}
+
 enum class TemperatureUnit(val symbol: String) {
     CELSIUS("°C"),
     FAHRENHEIT("°F");
@@ -7,7 +43,7 @@ enum class TemperatureUnit(val symbol: String) {
     fun format(celsius: Float?, decimals: Int = 1): String {
         if (celsius == null) return "—$symbol"
         val converted = convert(celsius)
-        return String.format(java.util.Locale.US, "%.${decimals}f%s", converted, symbol)
+        return String.format(Locale.US, "%.${decimals}f%s", converted, symbol)
     }
 
     fun convert(celsius: Float): Float {
@@ -23,14 +59,22 @@ enum class TemperatureUnit(val symbol: String) {
             FAHRENHEIT -> deltaCelsius * 9f / 5f
         }
         val sign = if (value > 0.05f) "+" else ""
-        return String.format(java.util.Locale.US, "%s%.1f%s", sign, value, symbol)
+        return String.format(Locale.US, "%s%.1f%s", sign, value, symbol)
     }
 }
 
-enum class IndoorSensorSource(val labelUk: String) {
-    AMBIENT_SENSOR("Датчик повітря"),
-    BATTERY_ESTIMATE("Термодатчик батареї"),
-    UNAVAILABLE("Датчик недоступний")
+enum class IndoorSensorSource(@StringRes val labelResId: Int) {
+    AMBIENT_SENSOR(R.string.source_ambient_sensor),
+    BATTERY_ESTIMATE(R.string.source_battery_estimate),
+    UNAVAILABLE(R.string.source_unavailable);
+
+    companion object {
+        fun fromStoredLabel(label: String): IndoorSensorSource = when (label) {
+            AMBIENT_SENSOR.name, "Датчик повітря" -> AMBIENT_SENSOR
+            BATTERY_ESTIMATE.name, "Термодатчик батареї" -> BATTERY_ESTIMATE
+            else -> UNAVAILABLE
+        }
+    }
 }
 
 data class IndoorTelemetry(
@@ -101,5 +145,6 @@ data class UserSettings(
     val savedCityName: String? = null,
     val savedLatitude: Double? = null,
     val savedLongitude: Double? = null,
-    val useGpsLocation: Boolean = false
+    val useGpsLocation: Boolean = false,
+    val language: AppLanguage = AppLanguage.SYSTEM
 )

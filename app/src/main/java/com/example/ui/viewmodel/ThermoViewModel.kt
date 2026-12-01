@@ -3,18 +3,23 @@ package com.example.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.local.HistoryRepository
 import com.example.data.local.TemperatureReadingEntity
 import com.example.data.local.ThermoDatabase
 import com.example.data.local.UserPreferencesRepository
+import com.example.data.model.AppLanguage
 import com.example.data.model.CitySearchResult
 import com.example.data.model.IndoorTelemetry
 import com.example.data.model.OutdoorWeather
 import com.example.data.model.TemperatureUnit
+import com.example.data.model.UiText
 import com.example.data.model.UserSettings
 import com.example.data.remote.WeatherRepository
+import com.example.data.sensors.CoordinatesUnavailableException
 import com.example.data.sensors.DeviceLocationProvider
 import com.example.data.sensors.IndoorSensorManager
+import com.example.data.sensors.LocationPermissionException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,14 +37,14 @@ sealed interface OutdoorWeatherUiState {
     data object NeedsLocation : OutdoorWeatherUiState
     data object Loading : OutdoorWeatherUiState
     data class Ready(val weather: OutdoorWeather) : OutdoorWeatherUiState
-    data class Error(val message: String) : OutdoorWeatherUiState
+    data class Error(val message: UiText) : OutdoorWeatherUiState
 }
 
 sealed interface CitySearchUiState {
     data object Idle : CitySearchUiState
     data object Loading : CitySearchUiState
     data class Results(val items: List<CitySearchResult>) : CitySearchUiState
-    data class Error(val message: String) : CitySearchUiState
+    data class Error(val message: UiText) : CitySearchUiState
 }
 
 data class ThermoDashboardUiState(
@@ -74,8 +79,8 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
     private val _citySearchState = MutableStateFlow<CitySearchUiState>(CitySearchUiState.Idle)
     val citySearchState: StateFlow<CitySearchUiState> = _citySearchState.asStateFlow()
 
-    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val events: SharedFlow<String> = _events.asSharedFlow()
+    private val _events = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val events: SharedFlow<UiText> = _events.asSharedFlow()
 
     private var weatherJob: Job? = null
     private var searchJob: Job? = null
@@ -127,7 +132,7 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         if (granted) {
             fetchOutdoorViaGps()
         } else {
-            _events.tryEmit("Доступ до геолокації відхилено. Оберіть місто вручну.")
+            _events.tryEmit(UiText.Res(R.string.err_location_denied))
         }
     }
 
@@ -135,7 +140,8 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         weatherJob?.cancel()
         weatherJob = viewModelScope.launch {
             _outdoorState.value = OutdoorWeatherUiState.Loading
-            locationProvider.getCurrentLocation()
+            val activeLocale = uiState.value.settings.language.resolveLocale()
+            locationProvider.getCurrentLocation(activeLocale)
                 .onSuccess { coords ->
                     prefsRepo.saveLocation(
                         cityName = coords.cityName,
@@ -146,9 +152,12 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
                     loadWeather(coords.cityName, coords.latitude, coords.longitude)
                 }
                 .onFailure { error ->
-                    _outdoorState.value = OutdoorWeatherUiState.Error(
-                        error.message ?: "Не вдалося визначити геолокацію."
-                    )
+                    val msg = when (error) {
+                        is LocationPermissionException -> UiText.Res(R.string.err_location_permission_required)
+                        is CoordinatesUnavailableException -> UiText.Res(R.string.err_location_unavailable)
+                        else -> UiText.Res(R.string.err_location_failed)
+                    }
+                    _outdoorState.value = OutdoorWeatherUiState.Error(msg)
                 }
         }
     }
@@ -185,9 +194,9 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
             .onSuccess { weather ->
                 _outdoorState.value = OutdoorWeatherUiState.Ready(weather)
             }
-            .onFailure { err ->
+            .onFailure {
                 _outdoorState.value = OutdoorWeatherUiState.Error(
-                    err.localizedMessage ?: "Помилка завантаження погоди. Перевірте інтернет."
+                    UiText.Res(R.string.err_weather_fetch)
                 )
             }
     }
@@ -201,13 +210,14 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         }
         searchJob = viewModelScope.launch {
             _citySearchState.value = CitySearchUiState.Loading
-            weatherRepo.searchCities(trimmed)
+            val langCode = uiState.value.settings.language.resolveApiLanguageCode()
+            weatherRepo.searchCities(trimmed, languageCode = langCode)
                 .onSuccess { items ->
                     _citySearchState.value = CitySearchUiState.Results(items)
                 }
                 .onFailure {
                     _citySearchState.value = CitySearchUiState.Error(
-                        "Не вдалося знайти міста. Перевірте підключення до мережі."
+                        UiText.Res(R.string.err_city_search)
                     )
                 }
         }
@@ -217,7 +227,8 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         weatherJob?.cancel()
         weatherJob = viewModelScope.launch {
             _outdoorState.value = OutdoorWeatherUiState.Loading
-            weatherRepo.searchCities(cityQuery)
+            val langCode = uiState.value.settings.language.resolveApiLanguageCode()
+            weatherRepo.searchCities(cityQuery, languageCode = langCode)
                 .onSuccess { results ->
                     val first = results.firstOrNull()
                     if (first != null) {
@@ -229,12 +240,14 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
                         )
                         loadWeather(first.name, first.latitude, first.longitude)
                     } else {
-                        _outdoorState.value = OutdoorWeatherUiState.Error("Місто \"$cityQuery\" не знайдено.")
+                        _outdoorState.value = OutdoorWeatherUiState.Error(
+                            UiText.Res(R.string.err_city_not_found, listOf(cityQuery))
+                        )
                     }
                 }
                 .onFailure {
                     _outdoorState.value = OutdoorWeatherUiState.Error(
-                        "Не вдалося завантажити дані міста. Перевірте інтернет."
+                        UiText.Res(R.string.err_weather_fetch)
                     )
                 }
         }
@@ -274,9 +287,14 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            prefsRepo.setAppLanguage(language)
+        }
+    }
+
     fun setCalibrationOffset(offsetC: Float) {
         viewModelScope.launch {
-            // Round to nearest 0.1 degree
             val rounded = kotlin.math.round(offsetC * 10f) / 10f
             prefsRepo.setCalibrationOffset(rounded)
         }
@@ -293,19 +311,19 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
         val indoorTemp = state.computedIndoorTempC
         val outdoor = (state.outdoorState as? OutdoorWeatherUiState.Ready)?.weather
         if (indoorTemp == null && outdoor == null) {
-            _events.tryEmit("Немає активних показників для збереження.")
+            _events.tryEmit(UiText.Res(R.string.err_no_readings_to_save))
             return
         }
         viewModelScope.launch {
             historyRepo.saveSnapshot(
                 indoorTempC = indoorTemp,
                 outdoorTempC = outdoor?.tempC,
-                indoorSourceLabel = state.indoor.source.labelUk,
+                indoorSourceLabel = state.indoor.source.name,
                 outdoorCity = outdoor?.cityName,
                 outdoorHumidityPercent = outdoor?.humidityPercent ?: state.indoor.relativeHumidityPercent?.toInt(),
                 pressureHpa = state.indoor.pressureHpa ?: outdoor?.pressureHpa
             )
-            _events.tryEmit("Замір збережено до журналу")
+            _events.tryEmit(UiText.Res(R.string.msg_snapshot_saved))
         }
     }
 
@@ -318,7 +336,7 @@ class ThermoViewModel(application: Application) : AndroidViewModel(application) 
     fun clearHistory() {
         viewModelScope.launch {
             historyRepo.clearAll()
-            _events.tryEmit("Журнал замірів очищено")
+            _events.tryEmit(UiText.Res(R.string.msg_history_cleared))
         }
     }
 }

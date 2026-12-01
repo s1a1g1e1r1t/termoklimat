@@ -36,13 +36,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.local.TemperatureReadingEntity
+import com.example.data.model.IndoorSensorSource
 import com.example.data.model.TemperatureUnit
 import com.example.ui.components.ThermalTrendChart
+import com.example.ui.theme.LocalAppLocale
 import com.example.ui.theme.LocalThermalColors
+import com.example.ui.theme.appString
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun HistoryScreen(
@@ -57,19 +60,19 @@ fun HistoryScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("Очистити журнал?") },
-            text = { Text("Усі збережені заміри температури будуть видалені з пристрою.") },
+            title = { Text(appString(R.string.clear_dialog_title)) },
+            text = { Text(appString(R.string.clear_dialog_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     onClearAll()
                     showClearDialog = false
                 }) {
-                    Text("Очистити", color = MaterialTheme.colorScheme.error)
+                    Text(appString(R.string.clear_action), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text("Скасувати")
+                    Text(appString(R.string.cancel_action))
                 }
             }
         )
@@ -92,12 +95,12 @@ fun HistoryScreen(
             ) {
                 Column {
                     Text(
-                        text = "Журнал замірів",
+                        text = appString(R.string.history_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Збережена історія кімнатної та вуличної температур",
+                        text = appString(R.string.history_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -110,7 +113,7 @@ fun HistoryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.DeleteSweep,
-                            contentDescription = "Очистити журнал",
+                            contentDescription = appString(R.string.clear_history_cd),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -162,9 +165,16 @@ private fun HistoryReadingCard(
     onDelete: () -> Unit
 ) {
     val thermalColors = LocalThermalColors.current
-    val formattedDate = remember(reading.timestampMillis) {
-        SimpleDateFormat("dd MMM, HH:mm", Locale("uk", "UA")).format(Date(reading.timestampMillis))
+    val locale = LocalAppLocale.current
+    val formattedDate = remember(reading.timestampMillis, locale) {
+        SimpleDateFormat("dd MMM, HH:mm", locale).format(Date(reading.timestampMillis))
     }
+    val sourceLabel = appString(
+        IndoorSensorSource.fromStoredLabel(reading.indoorSourceLabel).labelResId
+    )
+    val humiditySuffix = reading.outdoorHumidityPercent?.let {
+        appString(R.string.history_humidity_suffix, it)
+    } ?: ""
 
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -196,7 +206,7 @@ private fun HistoryReadingCard(
                 ) {
                     Column {
                         Text(
-                            text = "Кімната",
+                            text = appString(R.string.indoor_title),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -208,7 +218,7 @@ private fun HistoryReadingCard(
                     }
                     Column {
                         Text(
-                            text = reading.outdoorCity ?: "Вулиця",
+                            text = reading.outdoorCity ?: appString(R.string.outdoor_title),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -220,7 +230,7 @@ private fun HistoryReadingCard(
                     }
                 }
                 Text(
-                    text = reading.indoorSourceLabel + (reading.outdoorHumidityPercent?.let { " • Вологість $it%" } ?: ""),
+                    text = sourceLabel + humiditySuffix,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -232,7 +242,7 @@ private fun HistoryReadingCard(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
-                    contentDescription = "Видалити замір",
+                    contentDescription = appString(R.string.delete_reading_cd),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -257,13 +267,13 @@ private fun EmptyHistoryState(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Журнал поки порожній",
+            text = appString(R.string.history_empty_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Натисніть «Зафіксувати» на головному екрані, щоб зберегти порівняння температури в кімнаті та на вулиці.",
+            text = appString(R.string.history_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.data.model.AppLanguage
 import com.example.data.model.TemperatureUnit
 import com.example.data.model.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,7 @@ class UserPreferencesRepository(private val context: Context) {
         val SAVED_LATITUDE = doublePreferencesKey("saved_latitude")
         val SAVED_LONGITUDE = doublePreferencesKey("saved_longitude")
         val USE_GPS_LOCATION = booleanPreferencesKey("use_gps_location")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -34,7 +36,8 @@ class UserPreferencesRepository(private val context: Context) {
             savedCityName = prefs[Keys.SAVED_CITY_NAME],
             savedLatitude = prefs[Keys.SAVED_LATITUDE],
             savedLongitude = prefs[Keys.SAVED_LONGITUDE],
-            useGpsLocation = prefs[Keys.USE_GPS_LOCATION] ?: false
+            useGpsLocation = prefs[Keys.USE_GPS_LOCATION] ?: false,
+            language = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE])
         )
     }
 
@@ -56,6 +59,16 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.SAVED_LATITUDE] = latitude
             prefs[Keys.SAVED_LONGITUDE] = longitude
             prefs[Keys.USE_GPS_LOCATION] = useGps
+        }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.dataStore.edit { prefs ->
+            if (language == AppLanguage.SYSTEM) {
+                prefs.remove(Keys.APP_LANGUAGE)
+            } else {
+                prefs[Keys.APP_LANGUAGE] = language.tag ?: ""
+            }
         }
     }
 }

@@ -38,13 +38,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.model.AppLanguage
 import com.example.data.model.TemperatureUnit
 import com.example.ui.theme.LocalThermalColors
+import com.example.ui.theme.appString
 import com.example.ui.viewmodel.ThermoDashboardUiState
 
 @Composable
 fun SettingsScreen(
     uiState: ThermoDashboardUiState,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectUnit: (TemperatureUnit) -> Unit,
     onCalibrationChange: (Float) -> Unit,
     onResetCalibration: () -> Unit,
@@ -70,15 +74,58 @@ fun SettingsScreen(
         ) {
             Column {
                 Text(
-                    text = "Налаштування",
+                    text = appString(R.string.settings_title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Калібрування датчиків, одиниці та локація",
+                    text = appString(R.string.settings_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            // Language selection card
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = appString(R.string.language_section_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        AppLanguage.entries.forEachIndexed { index, lang ->
+                            val labelRes = when (lang) {
+                                AppLanguage.SYSTEM -> R.string.lang_system
+                                AppLanguage.UKRAINIAN -> R.string.lang_ukrainian
+                                AppLanguage.ENGLISH -> R.string.lang_english
+                            }
+                            SegmentedButton(
+                                selected = uiState.settings.language == lang,
+                                onClick = { onSelectLanguage(lang) },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = AppLanguage.entries.size
+                                ),
+                                modifier = Modifier.testTag("lang_segment_${lang.name}")
+                            ) {
+                                Text(
+                                    text = appString(labelRes),
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             // Temperature Unit card
@@ -93,7 +140,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Одиниці вимірювання",
+                        text = appString(R.string.units_section_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -109,7 +156,13 @@ fun SettingsScreen(
                                 modifier = Modifier.testTag("unit_segment_${item.name}")
                             ) {
                                 Text(
-                                    if (item == TemperatureUnit.CELSIUS) "Цельсій (°C)" else "Фаренгейт (°F)"
+                                    appString(
+                                        if (item == TemperatureUnit.CELSIUS) {
+                                            R.string.unit_celsius
+                                        } else {
+                                            R.string.unit_fahrenheit
+                                        }
+                                    )
                                 )
                             }
                         }
@@ -134,9 +187,10 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Калібрування кімнатного датчика",
+                            text = appString(R.string.calibration_title),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
                         )
                         TextButton(
                             onClick = onResetCalibration,
@@ -147,12 +201,16 @@ fun SettingsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Text(" Скинути")
+                            Text(" ${appString(R.string.reset_action)}")
                         }
                     }
 
                     Text(
-                        text = "Поточна поправка: ${unit.formatDelta(uiState.settings.calibrationOffsetC)} • Результат: ${unit.format(uiState.computedIndoorTempC)}",
+                        text = appString(
+                            R.string.calibration_summary_format,
+                            unit.formatDelta(uiState.settings.calibrationOffsetC),
+                            unit.format(uiState.computedIndoorTempC)
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         color = thermalColors.indoorAccent
                     )
@@ -165,7 +223,7 @@ fun SettingsScreen(
                             onClick = { onCalibrationChange(uiState.settings.calibrationOffsetC - 0.5f) },
                             modifier = Modifier.testTag("calibration_minus_button")
                         ) {
-                            Icon(Icons.Outlined.Remove, contentDescription = "Зменшити на 0.5°C")
+                            Icon(Icons.Outlined.Remove, contentDescription = appString(R.string.decrease_offset_cd))
                         }
 
                         Slider(
@@ -181,12 +239,12 @@ fun SettingsScreen(
                             onClick = { onCalibrationChange(uiState.settings.calibrationOffsetC + 0.5f) },
                             modifier = Modifier.testTag("calibration_plus_button")
                         ) {
-                            Icon(Icons.Outlined.Add, contentDescription = "Збільшити на 0.5°C")
+                            Icon(Icons.Outlined.Add, contentDescription = appString(R.string.increase_offset_cd))
                         }
                     }
 
                     Text(
-                        text = "Більшість смартфонів не мають окремого термометра повітря, тому температура в кімнаті оцінюється за датчиком батареї. Для максимальної точності залиште телефон у спокої на 10–15 хв без зарядки та звірте зі звичайним кімнатним термометром.",
+                        text = appString(R.string.calibration_explanation),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -205,15 +263,23 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Локація для погоди на вулиці",
+                        text = appString(R.string.location_section_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    val citySummary = uiState.settings.savedCityName?.let { city ->
+                        val mode = appString(
+                            if (uiState.settings.useGpsLocation) {
+                                R.string.location_mode_gps
+                            } else {
+                                R.string.location_mode_manual
+                            }
+                        )
+                        appString(R.string.current_city_format, city, mode)
+                    } ?: appString(R.string.no_city_selected)
+
                     Text(
-                        text = uiState.settings.savedCityName?.let {
-                            val mode = if (uiState.settings.useGpsLocation) "GPS" else "Обрано вручну"
-                            "Поточне місто: $it ($mode)"
-                        } ?: "Місто ще не обрано",
+                        text = citySummary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -232,7 +298,7 @@ fun SettingsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Text(" Визначити GPS")
+                            Text(" ${appString(R.string.detect_gps_button)}")
                         }
                         OutlinedButton(
                             onClick = onOpenCityPicker,
@@ -245,7 +311,7 @@ fun SettingsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Text(" Обрати місто")
+                            Text(" ${appString(R.string.choose_city)}")
                         }
                     }
                 }
@@ -272,44 +338,47 @@ fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Діагностика датчиків пристрою",
+                            text = appString(R.string.diagnostics_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
                     DiagnosticRow(
-                        name = "Термометр повітря (Ambient)",
+                        name = appString(R.string.diag_ambient_label),
                         value = if (uiState.indoor.hasAmbientSensor) {
                             unit.format(uiState.indoor.rawAmbientTempC)
                         } else {
-                            "Не встановлено виробником"
+                            appString(R.string.diag_not_installed)
                         }
                     )
                     HorizontalDivider(thickness = 0.5.dp)
                     DiagnosticRow(
-                        name = "Термодатчик батареї",
+                        name = appString(R.string.diag_battery_label),
                         value = buildString {
                             append(unit.format(uiState.indoor.rawBatteryTempC))
-                            uiState.indoor.batteryVoltageMv?.let { append(" (${it} мВ)") }
+                            uiState.indoor.batteryVoltageMv?.let { append(" ($it mV)") }
                         }
                     )
                     HorizontalDivider(thickness = 0.5.dp)
                     DiagnosticRow(
-                        name = "Датчик вологості",
+                        name = appString(R.string.diag_humidity_label),
                         value = if (uiState.indoor.hasHumiditySensor) {
-                            uiState.indoor.relativeHumidityPercent?.let { "${it.toInt()}%" } ?: "Очікування..."
+                            uiState.indoor.relativeHumidityPercent?.let { "${it.toInt()}%" }
+                                ?: appString(R.string.diag_waiting)
                         } else {
-                            "Відсутній"
+                            appString(R.string.diag_absent)
                         }
                     )
                     HorizontalDivider(thickness = 0.5.dp)
                     DiagnosticRow(
-                        name = "Барометр",
+                        name = appString(R.string.diag_pressure_label),
                         value = if (uiState.indoor.hasPressureSensor) {
-                            uiState.indoor.pressureHpa?.let { "${it.toInt()} гПа" } ?: "Очікування..."
+                            uiState.indoor.pressureHpa?.let {
+                                appString(R.string.pressure_value_format, it.toInt())
+                            } ?: appString(R.string.diag_waiting)
                         } else {
-                            "Відсутній"
+                            appString(R.string.diag_absent)
                         }
                     )
                 }

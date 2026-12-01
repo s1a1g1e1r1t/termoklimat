@@ -1,5 +1,7 @@
 package com.example.data.remote
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.data.model.CitySearchResult
 import com.example.data.model.HourlyTempPoint
 import com.example.data.model.OutdoorWeather
@@ -15,9 +17,9 @@ class WeatherRepository(
     ): Result<OutdoorWeather> = runCatching {
         val response = weatherApi.getForecast(latitude = latitude, longitude = longitude)
         val current = response.current
-            ?: error("Не вдалося отримати поточні погодні дані.")
+            ?: error("Missing current weather payload")
 
-        val currentHourPrefix = current.time.take(13) // e.g. "2026-11-30T21"
+        val currentHourPrefix = current.time.take(13)
         val hourlyPoints = buildList {
             val hourly = response.hourly
             if (hourly != null) {
@@ -52,10 +54,13 @@ class WeatherRepository(
         )
     }
 
-    suspend fun searchCities(query: String): Result<List<CitySearchResult>> = runCatching {
+    suspend fun searchCities(
+        query: String,
+        languageCode: String = "uk"
+    ): Result<List<CitySearchResult>> = runCatching {
         val trimmed = query.trim()
         if (trimmed.length < 2) return@runCatching emptyList()
-        val response = geocodingApi.searchCities(name = trimmed)
+        val response = geocodingApi.searchCities(name = trimmed, language = languageCode)
         response.results.orEmpty().map { dto ->
             CitySearchResult(
                 id = dto.id,
@@ -69,23 +74,24 @@ class WeatherRepository(
     }
 
     companion object {
-        fun describeWeatherCodeUk(code: Int): String = when (code) {
-            0 -> "Ясно"
-            1 -> "Переважно ясно"
-            2 -> "Мінлива хмарність"
-            3 -> "Похмуро"
-            45, 48 -> "Туман"
-            51, 53, 55 -> "Мряка"
-            56, 57 -> "Крижана мряка"
-            61, 63, 65 -> "Дощ"
-            66, 67 -> "Крижаний дощ"
-            71, 73, 75 -> "Сніг"
-            77 -> "Снігова крупа"
-            80, 81, 82 -> "Злива"
-            85, 86 -> "Снігопад"
-            95 -> "Гроза"
-            96, 99 -> "Гроза з градом"
-            else -> "Хмарно"
+        @StringRes
+        fun describeWeatherCodeRes(code: Int): Int = when (code) {
+            0 -> R.string.weather_clear
+            1 -> R.string.weather_mostly_clear
+            2 -> R.string.weather_partly_cloudy
+            3 -> R.string.weather_overcast
+            45, 48 -> R.string.weather_fog
+            51, 53, 55 -> R.string.weather_drizzle
+            56, 57 -> R.string.weather_freezing_drizzle
+            61, 63, 65 -> R.string.weather_rain
+            66, 67 -> R.string.weather_freezing_rain
+            71, 73, 75 -> R.string.weather_snow
+            77 -> R.string.weather_snow_grains
+            80, 81, 82 -> R.string.weather_showers
+            85, 86 -> R.string.weather_snow_showers
+            95 -> R.string.weather_thunderstorm
+            96, 99 -> R.string.weather_thunderstorm_hail
+            else -> R.string.weather_cloudy
         }
     }
 }
