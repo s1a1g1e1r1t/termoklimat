@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">ТермоКлімат</string>
+    <string name="nav_monitor">Монітор</string>
+    <string name="nav_history">Журнал</string>
+    <string name="nav_settings">Налаштування</string>
+    <string name="indoor_title">У кімнаті</string>
+    <string name="outdoor_title">На вулиці</string>
+    <string name="feels_like_format">Відчувається як %s</string>
+    <string name="humidity_label">Вологість</string>
+    <string name="wind_label">Вітер</string>
+    <string name="pressure_label">Тиск</string>
+    <string name="delta_label">Різниця</string>
+    <string name="save_reading">Зафіксувати замір</string>
+    <string name="refresh_outdoor">Оновити</string>
+    <string name="choose_city">Обрати місто</string>
+    <string name="use_gps">За геолокацією</string>
+    <string name="calibration_title">Калібрування кімнатного датчика</string>
+    <string name="clear_history">Очистити журнал</string>
+</resources>

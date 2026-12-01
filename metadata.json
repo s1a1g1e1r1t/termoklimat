@@ -1,0 +1,6 @@
+{
+  "name": "ТермоКлімат",
+  "description": "Точний термометр для вимірювання температури в кімнаті (через датчики смартфона з калібруванням) та на вулиці (погода за геолокацією або містом).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
